@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Coração da Montanha</title>
+    <!-- PWA: manifest e cor da barra (requisitos citados em web/manifest.webmanifest e tests/web/pwa.spec.ts). -->
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#101018">
+    <link rel="icon" href="icons/icon-192.png">
+    <style>
+        html, body, canvas {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            position: absolute;
+            background: black;
+            z-index: 0;
+            /* Toque: sem rolagem, zoom por duplo toque, seleção nem menu de
+               segurar (o jogo trata o toque; segurar o dedo não pode abrir nada). */
+            touch-action: none;
+            overscroll-behavior: none;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="glcanvas" tabindex="1"></canvas>
+    <!-- Carregador do macroquad (README oficial, seção WASM); cópia local de web/vendor/. -->
+    <script src="mq_js_bundle.js"></script>
+    <!-- Save no localStorage (src/storage/web.rs); depois do bundle, antes do wasm. -->
+    <script src="storage.js"></script>
+    <script>load("roguelike.wasm");
+        document.addEventListener("contextmenu", function (e) { e.preventDefault(); });</script>
+    <script>
+        // Service worker (web/sw.js): cache dos arquivos para abrir offline.
+        if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.register("sw.js").catch(function (e) {
+                console.warn("service worker: " + e);
+            });
+        }
+    </script>
+</body>
+</html>
