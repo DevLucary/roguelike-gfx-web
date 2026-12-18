@@ -27,6 +27,10 @@
             -webkit-touch-callout: none;
             -webkit-tap-highlight-color: transparent;
         }
+        /* Aviso de nova versão (showUpdate): o canvas começa abaixo dele em vez de
+           ficar coberto (o macroquad relê clientHeight a cada quadro e se ajusta). */
+        #update { position: fixed; top: 0; left: 0; right: 0; z-index: 10; box-sizing: border-box; }
+        html.has-update #glcanvas { top: var(--update-h, 0px); height: calc(100% - var(--update-h, 0px)); }
     </style>
 </head>
 <body>
@@ -49,11 +53,23 @@
             bar.id = "update";
             bar.setAttribute("role", "button");
             bar.textContent = "Nova versão disponível. Toque para atualizar.";
-            bar.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:10;min-height:48px;" +
+            bar.style.cssText = "min-height:48px;" +
                 "padding:12px 8px;box-sizing:border-box;text-align:center;font:600 16px sans-serif;" +
                 "background:#f0d060;color:#101018;cursor:pointer;touch-action:manipulation;";
             bar.addEventListener("click", function () { location.reload(); });
             document.body.appendChild(bar);
+            // O macroquad só ajusta o tamanho do buffer no evento de resize da janela:
+            // dispara-o à mão depois de encolher o canvas.
+            var fit = function () {
+                var h = bar.offsetHeight + "px";
+                if (document.documentElement.style.getPropertyValue("--update-h") === h) return;
+                document.documentElement.style.setProperty("--update-h", h);
+                if (window.onresize) window.onresize();
+            };
+            document.documentElement.classList.add("has-update");
+            fit();
+            // Girar o celular muda a quebra de linha (e a altura) do aviso.
+            window.addEventListener("resize", fit);
         }
         if ("serviceWorker" in navigator) {
             navigator.serviceWorker.register("sw.js").then(function (reg) {
