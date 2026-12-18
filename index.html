@@ -39,8 +39,38 @@
         document.addEventListener("contextmenu", function (e) { e.preventDefault(); });</script>
     <script>
         // Service worker (web/sw.js): cache dos arquivos para abrir offline.
+        // O cache entrega a versão que já está guardada; a nova é baixada em
+        // segundo plano e só vale no próximo carregamento. Por isso, quando um
+        // service worker novo termina de instalar numa página que já estava
+        // controlada por outro (ou seja, não é a 1ª visita), avisamos para tocar e recarregar.
+        function showUpdate() {
+            if (document.getElementById("update")) return;
+            var bar = document.createElement("div");
+            bar.id = "update";
+            bar.setAttribute("role", "button");
+            bar.textContent = "Nova versão disponível. Toque para atualizar.";
+            bar.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:10;min-height:48px;" +
+                "padding:12px 8px;box-sizing:border-box;text-align:center;font:600 16px sans-serif;" +
+                "background:#f0d060;color:#101018;cursor:pointer;touch-action:manipulation;";
+            bar.addEventListener("click", function () { location.reload(); });
+            document.body.appendChild(bar);
+        }
         if ("serviceWorker" in navigator) {
-            navigator.serviceWorker.register("sw.js").catch(function (e) {
+            navigator.serviceWorker.register("sw.js").then(function (reg) {
+                var updating = function () { return !!navigator.serviceWorker.controller; };
+                function watch(worker) {
+                    worker.addEventListener("statechange", function () {
+                        if (worker.state === "installed" && updating()) showUpdate();
+                    });
+                }
+                if (reg.waiting && updating()) showUpdate();
+                if (reg.installing) watch(reg.installing);
+                reg.addEventListener("updatefound", function () { watch(reg.installing); });
+                // Janela deixada aberta (celular): olha de novo ao voltar para ela.
+                document.addEventListener("visibilitychange", function () {
+                    if (document.visibilityState === "visible") reg.update().catch(function () {});
+                });
+            }).catch(function (e) {
                 console.warn("service worker: " + e);
             });
         }

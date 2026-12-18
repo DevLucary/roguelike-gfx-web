@@ -7,7 +7,7 @@
 // https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers
 "use strict";
 
-const CACHE = "roguelike-571c6a91dcc478d3";
+const CACHE = "roguelike-b11ada5fd32dd5ca";
 const FILES = [
   "./",
   "icons/icon-192.png",

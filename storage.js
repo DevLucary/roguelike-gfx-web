@@ -52,5 +52,20 @@
         };
     }
 
-    miniquad_add_plugin({ register_plugin: register, version: 1, name: "rl_storage" });
+    // Vibração (src/haptics.rs): navigator.vibrate não existe no iOS nem em
+    // muitos desktops; sem ela as duas funções são no-op.
+    function register_haptics(importObject) {
+        importObject.env.rl_can_vibrate = function () {
+            return typeof navigator.vibrate === "function" ? 1 : 0;
+        };
+        importObject.env.rl_vibrate = function (ms) {
+            try {
+                navigator.vibrate(ms);
+            } catch (e) {
+                console.warn("rl_vibrate: " + e);
+            }
+        };
+    }
+
+    miniquad_add_plugin({ register_plugin: function (o) { register(o); register_haptics(o); }, version: 1, name: "rl_storage" });
 })();
